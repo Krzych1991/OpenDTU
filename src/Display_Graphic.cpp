@@ -142,7 +142,7 @@ void DisplayGraphicClass::printText(const char* text, const uint8_t line)
     if (enableScreensaver) {
         unsigned maxOffset = (_isLarge ? 8 : 6);
         unsigned period = 2 * maxOffset;
-        unsigned step = _mExtra % period;
+        unsigned step = (_mExtra >> 8) % period;
         int offset = (step <= maxOffset) ? step : (period - step);
         offset -= (_isLarge ? 5 : 0); // oscillate around center on large screens
         dispX += offset;
@@ -262,7 +262,7 @@ void DisplayGraphicClass::loop()
         }
         if (showText) {
             const float watts = Datastore.getTotalAcPowerEnabled();
-            if (watts > 999) {
+            if (watts > 9999) {
                 snprintf(_fmtText, sizeof(_fmtText), _i18n_current_power_kw.c_str(), watts / 1000);
             } else {
                 snprintf(_fmtText, sizeof(_fmtText), _i18n_current_power_w.c_str(), watts);

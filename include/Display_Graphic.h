@@ -66,7 +66,7 @@ private:
     DisplayType_t _display_type = DisplayType_t::None;
     DiagramMode_t _diagram_mode = DiagramMode_t::Off;
     String _display_language = DISPLAY_LOCALE;
-    uint8_t _mExtra;
+    uint16_t _mExtra;
     const uint16_t _period = 1000;
     const uint16_t _interval = 60000; // interval at which to power save (milliseconds)
     uint32_t _previousMillis = 0;
