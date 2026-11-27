@@ -45,6 +45,7 @@ void I18nClass::readDisplayStrings(
     String& date_format,
     String& offline,
     String& power_w, String& power_kw,
+    String& yield_hour_wh, String& yield_hour_kwh,
     String& yield_today_wh, String& yield_today_kwh,
     String& yield_total_kwh, String& yield_total_mwh)
 {
@@ -89,6 +90,14 @@ void I18nClass::readDisplayStrings(
 
     if (displayData["power_kw"].as<String>() != "null") {
         power_kw = displayData["power_kw"].as<String>();
+    }
+
+    if (displayData["yield_hour_wh"].as<String>() != "null") {
+        yield_today_wh = displayData["yield_hour_wh"].as<String>();
+    }
+
+    if (displayData["yield_hour_kwh"].as<String>() != "null") {
+        yield_today_kwh = displayData["yield_hour_kwh"].as<String>();
     }
 
     if (displayData["yield_today_wh"].as<String>() != "null") {

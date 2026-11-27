@@ -29,6 +29,9 @@ static const char* const i18n_offline[] = { "Offline", "Offline", "Offline" };
 static const char* const i18n_current_power_w[] = { "%.0f W", "%.0f W", "%.0f W" };
 static const char* const i18n_current_power_kw[] = { "%.1f kW", "%.1f kW", "%.1f kW" };
 
+static const char* const i18n_yield_hour_wh[] = { "hour: %4.0f Wh", "Std.: %4.0f Wh", "heure: %4.0f Wh" };
+static const char* const i18n_yield_hour_kwh[] = { "hour: %.1f kWh", "Std.: %.1f kWh", "heure: %.1f kWh" };
+
 static const char* const i18n_yield_today_wh[] = { "today: %4.0f Wh", "Heute: %4.0f Wh", "auj.: %4.0f Wh" };
 static const char* const i18n_yield_today_kwh[] = { "today: %.1f kWh", "Heute: %.1f kWh", "auj.: %.1f kWh" };
 
@@ -193,6 +196,8 @@ void DisplayGraphicClass::setLocale(const String& locale)
     _i18n_offline = i18n_offline[idx];
     _i18n_current_power_w = i18n_current_power_w[idx];
     _i18n_current_power_kw = i18n_current_power_kw[idx];
+    _i18n_yield_hour_wh = i18n_yield_hour_wh[idx];
+    _i18n_yield_hour_kwh = i18n_yield_hour_kwh[idx];
     _i18n_yield_today_wh = i18n_yield_today_wh[idx];
     _i18n_yield_today_kwh = i18n_yield_today_kwh[idx];
     _i18n_yield_total_kwh = i18n_yield_total_kwh[idx];
@@ -203,6 +208,8 @@ void DisplayGraphicClass::setLocale(const String& locale)
         _i18n_offline,
         _i18n_current_power_w,
         _i18n_current_power_kw,
+        _i18n_yield_hour_wh,
+        _i18n_yield_hour_kwh,
         _i18n_yield_today_wh,
         _i18n_yield_today_kwh,
         _i18n_yield_total_kwh,
@@ -239,6 +246,16 @@ void DisplayGraphicClass::loop()
     _display->clearBuffer();
     bool displayPowerSave = false;
     bool showText = true;
+
+    //=====> Hourly Production ==========
+    time_t now = time(nullptr);
+    struct tm timeInfo;
+    localtime_r(&now, &timeInfo);
+    if (_lastHour != timeInfo.tm_hour && Datastore.getIsAllEnabledReachable()) {
+        _hourStartYield = Datastore.getTotalAcYieldDayEnabled();
+        _lastHour = timeInfo.tm_hour;
+    }
+    float currentHourYield = Datastore.getTotalAcYieldDayEnabled() - _hourStartYield;
 
     //=====> Actual Production ==========
     if (Datastore.getIsAtLeastOneReachable()) {
@@ -284,31 +301,35 @@ void DisplayGraphicClass::loop()
     //<=======================
 
     if (showText) {
-        // Daily production
-        float wattsToday = Datastore.getTotalAcYieldDayEnabled();
-        if (wattsToday >= 10000) {
-            snprintf(_fmtText, sizeof(_fmtText), _i18n_yield_today_kwh.c_str(), wattsToday / 1000);
+        // Hourly production
+        if (currentHourYield >= 1000) {
+            snprintf(_fmtText, sizeof(_fmtText), _i18n_yield_hour_kwh.c_str(), currentHourYield / 1000.0f);
         } else {
-            snprintf(_fmtText, sizeof(_fmtText), _i18n_yield_today_wh.c_str(), wattsToday);
+            snprintf(_fmtText, sizeof(_fmtText), _i18n_yield_hour_wh.c_str(), currentHourYield);
         }
         printText(_fmtText, 1);
 
-        // Total production
-        const float wattsTotal = Datastore.getTotalAcYieldTotalEnabled();
-        auto const format = (wattsTotal >= 1000) ? _i18n_yield_total_mwh : _i18n_yield_total_kwh;
-        snprintf(_fmtText, sizeof(_fmtText), format.c_str(), wattsTotal);
-        printText(_fmtText, 2);
-
-        //=====> IP or Date-Time ========
-        // Change every 3 seconds
-        if (!(_mExtra % (3 * 2) < 3) && NetworkSettings.localIP()) {
-            printText(NetworkSettings.localIP().toString().c_str(), 3);
+        if (!(_mExtra % 30 < 3)) {
+            // Daily production
+            float wattsToday = Datastore.getTotalAcYieldDayEnabled();
+            if (wattsToday >= 10000) {
+                snprintf(_fmtText, sizeof(_fmtText), _i18n_yield_today_kwh.c_str(), wattsToday / 1000);
+            } else {
+                snprintf(_fmtText, sizeof(_fmtText), _i18n_yield_today_wh.c_str(), wattsToday);
+            }
+            printText(_fmtText, 2);
         } else {
-            // Get current time
-            time_t now = time(nullptr);
-            strftime(_fmtText, sizeof(_fmtText), _i18n_date_format.c_str(), localtime(&now));
-            printText(_fmtText, 3);
+            // Total production
+            const float wattsTotal = Datastore.getTotalAcYieldTotalEnabled();
+            auto const format = (wattsTotal >= 1000) ? _i18n_yield_total_mwh : _i18n_yield_total_kwh;
+            snprintf(_fmtText, sizeof(_fmtText), format.c_str(), wattsTotal);
+            printText(_fmtText, 2);
         }
+
+        // Date-Time
+        time_t now = time(nullptr);
+        strftime(_fmtText, sizeof(_fmtText), _i18n_date_format.c_str(), localtime(&now));
+        printText(_fmtText, 3);
     }
 
     _display->sendBuffer();

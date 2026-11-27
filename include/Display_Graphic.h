@@ -67,6 +67,8 @@ private:
     DiagramMode_t _diagram_mode = DiagramMode_t::Off;
     String _display_language = DISPLAY_LOCALE;
     uint16_t _mExtra;
+    uint8_t _lastHour;
+    float _hourStartYield;
     const uint16_t _period = 1000;
     const uint16_t _interval = 60000; // interval at which to power save (milliseconds)
     uint32_t _previousMillis = 0;
@@ -75,6 +77,8 @@ private:
     uint8_t _lineOffsets[5];
 
     String _i18n_offline;
+    String _i18n_yield_hour_kwh;
+    String _i18n_yield_hour_wh;
     String _i18n_yield_today_kwh;
     String _i18n_yield_today_wh;
     String _i18n_date_format;
