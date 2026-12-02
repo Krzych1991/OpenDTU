@@ -93,11 +93,11 @@ void I18nClass::readDisplayStrings(
     }
 
     if (displayData["yield_hour_wh"].as<String>() != "null") {
-        yield_today_wh = displayData["yield_hour_wh"].as<String>();
+        yield_hour_wh = displayData["yield_hour_wh"].as<String>();
     }
 
     if (displayData["yield_hour_kwh"].as<String>() != "null") {
-        yield_today_kwh = displayData["yield_hour_kwh"].as<String>();
+        yield_hour_kwh = displayData["yield_hour_kwh"].as<String>();
     }
 
     if (displayData["yield_today_wh"].as<String>() != "null") {

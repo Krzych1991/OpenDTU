@@ -251,8 +251,10 @@ void DisplayGraphicClass::loop()
     time_t now = time(nullptr);
     struct tm timeInfo;
     localtime_r(&now, &timeInfo);
-    if (_lastHour != timeInfo.tm_hour && Datastore.getIsAllEnabledReachable()) {
+    if (_lastHour != timeInfo.tm_hour) {
         _hourStartYield = Datastore.getTotalAcYieldDayEnabled();
+    }
+    if (Datastore.getIsAllEnabledReachable()) {
         _lastHour = timeInfo.tm_hour;
     }
     float currentHourYield = Datastore.getTotalAcYieldDayEnabled() - _hourStartYield;
