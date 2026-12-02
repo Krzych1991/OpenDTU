@@ -302,7 +302,7 @@ void DisplayGraphicClass::loop()
 
     if (showText) {
         // Hourly production
-        if (currentHourYield >= 1000) {
+        if (currentHourYield >= 10000) {
             snprintf(_fmtText, sizeof(_fmtText), _i18n_yield_hour_kwh.c_str(), currentHourYield / 1000.0f);
         } else {
             snprintf(_fmtText, sizeof(_fmtText), _i18n_yield_hour_wh.c_str(), currentHourYield);
